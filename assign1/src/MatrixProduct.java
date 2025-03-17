@@ -1,0 +1,142 @@
+import java.util.Scanner;
+
+public class MatrixMultiplication {
+    
+    public static void onMult(int m_ar, int m_br) {
+        long startTime, endTime;
+        double temp;
+        int i, j, k;
+        
+        double[] pha = new double[m_ar * m_ar];
+        double[] phb = new double[m_ar * m_ar];
+        double[] phc = new double[m_ar * m_ar];
+        
+        // Initialize matrices
+        for (i = 0; i < m_ar; i++) {
+            for (j = 0; j < m_ar; j++) {
+                pha[i * m_ar + j] = 1.0;
+            }
+        }
+        
+        for (i = 0; i < m_br; i++) {
+            for (j = 0; j < m_br; j++) {
+                phb[i * m_br + j] = (double)(i + 1);
+            }
+        }
+        
+        // Start timing
+        startTime = System.nanoTime();
+        
+        // Matrix multiplication
+        for (i = 0; i < m_ar; i++) {
+            for (j = 0; j < m_br; j++) {
+                temp = 0;
+                for (k = 0; k < m_ar; k++) {
+                    temp += pha[i * m_ar + k] * phb[k * m_br + j];
+                }
+                phc[i * m_ar + j] = temp;
+            }
+        }
+        
+        // End timing
+        endTime = System.nanoTime();
+        
+        System.out.printf("Time: %.3f seconds\n", (endTime - startTime) / 1000000000.0);
+        
+        // Display 10 elements of the result matrix to verify correctness
+        System.out.println("Result matrix: ");
+        for (i = 0; i < 1; i++) {
+            for (j = 0; j < Math.min(10, m_br); j++) {
+                System.out.print(phc[j] + " ");
+            }
+        }
+        System.out.println();
+    }
+    
+    // Line x Line matrix multiplication
+    public static void onMultLine(int m_ar, int m_br) {
+        long startTime, endTime;
+        double temp;
+        int i, j, k;
+        
+        double[] pha = new double[m_ar * m_ar];
+        double[] phb = new double[m_ar * m_ar];
+        double[] phc = new double[m_ar * m_ar];
+        
+        // Initialize matrices
+        for (i = 0; i < m_ar; i++) {
+            for (j = 0; j < m_ar; j++) {
+                pha[i * m_ar + j] = 1.0;
+            }
+        }
+        
+        for (i = 0; i < m_br; i++) {
+            for (j = 0; j < m_br; j++) {
+                phb[i * m_br + j] = (double)(i + 1);
+            }
+        }
+        
+        // Start timing
+        startTime = System.nanoTime();
+        
+        // Line x Line matrix multiplication
+        for (i = 0; i < m_ar; i++) {
+            for (k = 0; k < m_ar; k++) {
+                for (j = 0; j < m_br; j++) {
+                    if (k == 0) {
+                        phc[i * m_ar + j] = 0;
+                    }
+                    phc[i * m_ar + j] += pha[i * m_ar + k] * phb[k * m_br + j];
+                }
+            }
+        }
+        
+        // End timing
+        endTime = System.nanoTime();
+        
+        System.out.printf("Time: %.3f seconds\n", (endTime - startTime) / 1000000000.0);
+        
+        // Display 10 elements of the result matrix to verify correctness
+        System.out.println("Result matrix: ");
+        for (i = 0; i < 1; i++) {
+            for (j = 0; j < Math.min(10, m_br); j++) {
+                System.out.print(phc[j] + " ");
+            }
+        }
+        System.out.println();
+    }
+    
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        int op;
+        int lin, col;
+        
+        do {
+            System.out.println("\n1. Multiplication");
+            System.out.println("2. Line Multiplication");
+            System.out.println("0. Exit");
+            System.out.print("Selection?: ");
+            op = scanner.nextInt();
+            
+            if (op == 0) {
+                break;
+            }
+            
+            System.out.print("Dimensions: lins=cols ? ");
+            lin = scanner.nextInt();
+            col = lin;
+            
+            switch (op) {
+                case 1:
+                    onMult(lin, col);
+                    break;
+                case 2:
+                    onMultLine(lin, col);
+                    break;
+            }
+            
+        } while (op != 0);
+        
+        scanner.close();
+    }
+}
