@@ -55,29 +55,6 @@ for size in "${LARGE_SIZES[@]}"; do
 done
 
 # ==========
-# Java Single-Core Tests
-# ==========
-
-echo "MatrixSize,ExecutionTime,L1_DCM,L2_DCM" > "${RESULTS_DIR}/java_standard_multiplication.csv"
-echo "MatrixSize,ExecutionTime,L1_DCM,L2_DCM" > "${RESULTS_DIR}/java_line_multiplication.csv"
-
-javac MatrixProduct.java
-CLASSNAME=$(grep -o "public class [A-Za-z0-9]\+" MatrixProduct.java | cut -d' ' -f3)
-CLASSNAME=${CLASSNAME:-MatrixMultiplication}
-
-for size in "${SMALL_SIZES[@]}"; do
-    echo -e "1\n${size}\n0" > input.txt
-    output=$(java "$CLASSNAME" < input.txt)
-    time=$(echo "$output" | grep "Time:" | head -n 1 | grep -oP '[0-9]+\.[0-9]+')
-    echo "${size},${time:-0.0},0,0" >> "${RESULTS_DIR}/java_standard_multiplication.csv"
-
-    echo -e "2\n${size}\n0" > input.txt
-    output=$(java "$CLASSNAME" < input.txt)
-    time=$(echo "$output" | grep "Time:" | head -n 1 | grep -oP '[0-9]+\.[0-9]+')
-    echo "${size},${time:-0.0},0,0" >> "${RESULTS_DIR}/java_line_multiplication.csv"
-done
-
-# ==========
 # Parallel Multi-Core Tests
 # ==========
 
@@ -103,4 +80,4 @@ done
 # ==========
 
 rm -f input.txt input_parallel.txt
-echo "✅ All tests completed successfully. Results stored in: ${RESULTS_DIR}"
+echo "All tests completed successfully. Results stored in: ${RESULTS_DIR}"

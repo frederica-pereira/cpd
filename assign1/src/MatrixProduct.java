@@ -177,6 +177,25 @@ public class MatrixMultiplication {
         Scanner scanner = new Scanner(System.in);
         int op;
         int lin, col, blockSize;
+
+        if (args.length >= 2) {
+            int selection = Integer.parseInt(args[0]);
+            int size = Integer.parseInt(args[1]);
+            int blockSize = (args.length >= 3) ? Integer.parseInt(args[2]) : 0;
+
+            switch (selection) {
+                case 1:
+                    onMult(size, size);
+                    break;
+                case 2:
+                    onMultLine(size, size);
+                    break;
+                case 3:
+                    onMultBlock(size, size, blockSize);
+                    break;
+            }
+            return;
+        }
         
         do {
             System.out.println("\n1. Multiplication");
