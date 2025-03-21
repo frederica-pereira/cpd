@@ -2,7 +2,7 @@
 
 # Timestamped results folder
 TIMESTAMP=$(date +"%Y%m%d-%H%M%S")
-RESULTS_DIR="all_results_${TIMESTAMP}"
+RESULTS_DIR="c++_results_${TIMESTAMP}"
 mkdir -p "${RESULTS_DIR}"
 
 # ==========
@@ -61,7 +61,7 @@ done
 echo "Algorithm,MatrixSize,NumThreads,ExecutionTime" > "${RESULTS_DIR}/parallel_multiplication.csv"
 
 echo "Compiling OpenMP parallel C++..."
-g++ -O2 -fopenmp parallel.cpp -o parallel_matrix_product
+g++ -O2 -fopenmp Parallel.cpp -o parallel_matrix_product
 
 for size in 1000 2000 4096; do
     for threads in "${THREADS[@]}"; do
