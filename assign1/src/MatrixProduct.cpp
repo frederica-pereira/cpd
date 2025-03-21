@@ -57,7 +57,7 @@ void OnMult(int m_ar, int m_br)
 	sprintf(st, "Time: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
 	cout << st;
 
-	// display 10 elements of the result matrix tto verify correctness
+	// verify correctness
 	cout << "Result matrix: " << endl;
 	for(i=0; i<1; i++)
 	{	for(j=0; j<min(10,m_br); j++)
@@ -72,7 +72,6 @@ void OnMult(int m_ar, int m_br)
 	
 }
 
-// add code here for line x line matriz multiplication
 void OnMultLine(int m_ar, int m_br)
 {
     SYSTEMTIME Time1, Time2;
@@ -114,7 +113,7 @@ void OnMultLine(int m_ar, int m_br)
     Time2 = clock();
     printf("Time: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
 
-    // Display 10 elements of the result matrix to verify correctness
+    // verify correctness
     cout << "Result matrix: " << endl;
     for(i = 0; i < 1; i++) {
         for(j = 0; j < min(10, m_br); j++)
@@ -128,7 +127,6 @@ void OnMultLine(int m_ar, int m_br)
 }
 
 
-// add code here for block x block matriz multiplication
 void OnMultBlock(int m_ar, int m_br, int bkSize)
 {
     SYSTEMTIME Time1, Time2;
@@ -175,7 +173,7 @@ void OnMultBlock(int m_ar, int m_br, int bkSize)
     Time2 = clock();
     printf("Time: %3.3f seconds\n", (double)(Time2 - Time1) / CLOCKS_PER_SEC);
 
-    // Display 10 elements of the result matrix to verify correctness
+    // verify correctness
     cout << "Result matrix: " << endl;
     for(i = 0; i < 1; i++) {
         for(j = 0; j < min(10, m_br); j++)

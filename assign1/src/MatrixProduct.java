@@ -42,10 +42,9 @@ public class MatrixProduct {
         endTime = System.nanoTime();
         double executionTime = (endTime - startTime) / 1000000000.0;
         
-        // IMPORTANT: Print execution time in a specific format that can be easily captured
         System.out.println("EXECUTION_TIME: " + executionTime);
         
-        // Display 10 elements of the result matrix to verify correctness
+        // verify correctness
         System.out.println("Result matrix: ");
         for (i = 0; i < 1; i++) {
             for (j = 0; j < Math.min(10, m_br); j++) {
@@ -100,10 +99,9 @@ public class MatrixProduct {
         endTime = System.nanoTime();
         double executionTime = (endTime - startTime) / 1000000000.0;
         
-        // IMPORTANT: Print execution time in a specific format that can be easily captured
         System.out.println("EXECUTION_TIME: " + executionTime);
         
-        // Display 10 elements of the result matrix to verify correctness
+        // verify correctness
         System.out.println("Result matrix: ");
         for (i = 0; i < 1; i++) {
             for (j = 0; j < Math.min(10, m_br); j++) {
