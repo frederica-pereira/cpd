@@ -40,8 +40,10 @@ public class MatrixProduct {
         
         // End timing
         endTime = System.nanoTime();
+        double executionTime = (endTime - startTime) / 1000000000.0;
         
-        System.out.printf("Time: %.3f seconds\n", (endTime - startTime) / 1000000000.0);
+        // IMPORTANT: Print execution time in a specific format that can be easily captured
+        System.out.println("EXECUTION_TIME: " + executionTime);
         
         // Display 10 elements of the result matrix to verify correctness
         System.out.println("Result matrix: ");
@@ -96,8 +98,10 @@ public class MatrixProduct {
         
         // End timing
         endTime = System.nanoTime();
+        double executionTime = (endTime - startTime) / 1000000000.0;
         
-        System.out.printf("Time: %.3f seconds\n", (endTime - startTime) / 1000000000.0);
+        // IMPORTANT: Print execution time in a specific format that can be easily captured
+        System.out.println("EXECUTION_TIME: " + executionTime);
         
         // Display 10 elements of the result matrix to verify correctness
         System.out.println("Result matrix: ");
@@ -114,9 +118,16 @@ public class MatrixProduct {
         int op;
         int lin, col;
 
+        // Debug command line arguments
+        System.out.println("Args length: " + args.length);
+        for (int i = 0; i < args.length; i++) {
+            System.out.println("Arg " + i + ": " + args[i]);
+        }
+
         if (args.length >= 2) {
             int selection = Integer.parseInt(args[0]);
             int size = Integer.parseInt(args[1]);
+            System.out.println("Running with selection: " + selection + ", size: " + size);
 
             switch (selection) {
                 case 1:
@@ -124,6 +135,9 @@ public class MatrixProduct {
                     break;
                 case 2:
                     onMultLine(size, size);
+                    break;
+                default:
+                    System.out.println("Invalid selection: " + selection);
                     break;
             }
             return;
