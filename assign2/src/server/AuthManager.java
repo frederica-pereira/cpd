@@ -2,12 +2,17 @@ package server;
 
 import java.io.*;
 import java.nio.file.*;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class AuthManager {
     private final Map<String, String> userCredentials = new HashMap<>();
-    private final Map<String, String> activeTokens = new ConcurrentHashMap<>();
+    private final Map<String, TokenInfo> activeTokens = new ConcurrentHashMap<>();
+
+    private static final Duration TOKEN_VALIDITY_DURATION = Duration.ofMinutes(60);
+
 
     public AuthManager(String userFilePath) throws IOException {
         loadUsers(userFilePath);
@@ -30,15 +35,35 @@ public class AuthManager {
 
     public String generateToken(String username) {
         String token = UUID.randomUUID().toString();
-        activeTokens.put(token, username);
+        activeTokens.put(token, new TokenInfo(username, Instant.now()));
         return token;
     }
 
-    public String getUsernameFromToken(String token) {
-        return activeTokens.get(token);
+    public boolean isValidToken(String token) {
+        if (!activeTokens.containsKey(token)) {
+            return false;
+        }
+
+        TokenInfo info = activeTokens.get(token);
+        Instant now = Instant.now();
+        Duration tokenAge = Duration.between(info.createdAt, now);
+
+        return tokenAge.compareTo(TOKEN_VALIDITY_DURATION) <= 0;
     }
 
-    public boolean isValidToken(String token) {
-        return activeTokens.containsKey(token);
+    public String getUsernameFromToken(String token) {
+        TokenInfo info = activeTokens.get(token);
+        return info != null ? info.username : null;
+    }
+
+    // Internal class to store token metadata
+    private static class TokenInfo {
+        String username;
+        Instant createdAt;
+
+        TokenInfo(String username, Instant createdAt) {
+            this.username = username;
+            this.createdAt = createdAt;
+        }
     }
 }
