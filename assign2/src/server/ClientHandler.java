@@ -2,6 +2,7 @@ package server;
 
 import java.io.*;
 import java.net.Socket;
+import java.util.List;
 
 public class ClientHandler implements Runnable {
     private final Socket clientSocket;
@@ -54,7 +55,6 @@ public class ClientHandler implements Runnable {
                 }
             }
 
-
             // Se ainda não estiver autenticado, pedir login por utilizador/password
             if (!authenticated) {
                 int maxAttempts = 3;
@@ -88,13 +88,87 @@ public class ClientHandler implements Runnable {
                 }
             }
 
-            if (authenticated) {
-                String message;
-                while ((message = in.readLine()) != null) {
-                    System.out.println(username + ": " + message);
-                    out.write("Eco: " + message + "\n");
+            if (!authenticated) {
+                return; // Authentication failed; exit
+            }
+
+            // Chat rooms logic
+            RoomManager roomManager = RoomManager.getInstance();
+            ChatRoom currentRoom = null;
+
+            // Room selection loop
+            while (true) {
+                out.write("\nComandos disponíveis:\n");
+                out.write("LIST - listar salas\n");
+                out.write("JOIN <nome_sala> - entrar ou criar sala\n");
+                out.write("Digite o seu comando:\n");
+                out.flush();
+
+                String input = in.readLine();
+                if (input == null) break;
+
+                if (input.equalsIgnoreCase("LIST")) {
+                    List<String> rooms = roomManager.listRoomNames();
+                    if (rooms.isEmpty()) {
+                        out.write("Nenhuma sala disponível.\n");
+                    } else {
+                        out.write("Salas disponíveis:\n");
+                        for (String room : rooms) {
+                            out.write("- " + room + "\n");
+                        }
+                    }
+                    out.flush();
+
+                } else if (input.toUpperCase().startsWith("JOIN ")) {
+                    String roomName = input.substring(5).trim();
+                    if (roomName.isEmpty()) {
+                        out.write("Nome da sala inválido.\n");
+                        out.flush();
+                        continue;
+                    }
+
+                    currentRoom = roomManager.getOrCreateRoom(roomName);
+                    currentRoom.addUser(username, out);
+
+                    out.write("Entraste na sala: " + roomName + "\n");
+                    out.write("Mensagens anteriores:\n");
+                    for (String msg : currentRoom.getMessageHistory()) {
+                        out.write(msg + "\n");
+                    }
+                    out.flush();
+
+                    break; // Exit the room selection loop and enter chat loop
+                } else {
+                    out.write("Comando inválido.\n");
                     out.flush();
                 }
+            }
+
+            if (currentRoom == null) {
+                // If no room joined, exit
+                return;
+            }
+
+            // Chat loop inside room
+            String message;
+            while ((message = in.readLine()) != null) {
+                if (message.equalsIgnoreCase("/sair")) {
+                    out.write("A sair da sala...\n");
+                    out.flush();
+                    currentRoom.removeUser(username);
+                    currentRoom = null;
+
+                    // Go back to room selection loop
+                    // (Simple option: close connection instead of re-looping)
+                    break;
+                }
+
+                String formatted = username + ": " + message;
+                currentRoom.broadcast(formatted);
+            }
+
+            if (currentRoom != null) {
+                currentRoom.removeUser(username);
             }
 
         } catch (IOException e) {
