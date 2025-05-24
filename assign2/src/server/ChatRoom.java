@@ -87,4 +87,9 @@ public class ChatRoom {
             lock.unlock();
         }
     }
+
+    public boolean isAI() {
+        return name.toLowerCase().startsWith("ai-");
+    }
+
 }

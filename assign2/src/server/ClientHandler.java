@@ -3,6 +3,7 @@ package server;
 import java.io.*;
 import java.net.Socket;
 import java.util.List;
+import server.OllamaClient;
 
 public class ClientHandler implements Runnable {
     private final Socket clientSocket;
@@ -150,6 +151,17 @@ public class ClientHandler implements Runnable {
 
                 String formatted = username + ": " + message;
                 currentRoom.broadcast(formatted);
+
+                if (currentRoom.isAI()) {
+                    String botReply;
+                    try {
+                        botReply = OllamaClient.sendPrompt("llama3", message);
+                    } catch (IOException e) {
+                        botReply = "Erro ao contactar o modelo AI.";
+                    }
+                    currentRoom.broadcast("Bot: " + botReply);
+                }
+
             }
 
             if (currentRoom != null) {
