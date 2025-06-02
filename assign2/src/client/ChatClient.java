@@ -2,111 +2,107 @@ package client;
 
 import java.io.*;
 import java.net.Socket;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.Scanner;
 
 public class ChatClient {
-    private static final String TOKEN_FILE = "token.txt";
+    private static final String SERVER = "localhost";
+    private static final int PORT = 12345;
 
     public static void main(String[] args) {
-        String serverAddress = "localhost";
-        int port = 12345;
+        Scanner scanner = new Scanner(System.in);
 
-        try (Socket socket = new Socket(serverAddress, port);
+        try (Socket socket = new Socket(SERVER, PORT);
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-             BufferedWriter out = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
-             Scanner scanner = new Scanner(System.in)) {
+             BufferedWriter out = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()))) {
 
-            System.out.println(in.readLine()); // Bem-vindo
-            System.out.println(in.readLine()); // Tens token?
+            System.out.println(in.readLine()); // "Welcome to the chat server!"
 
-            // Decide automaticamente se vai usar token com base na existência do ficheiro
-            if (Files.exists(Paths.get(TOKEN_FILE))) {
-                out.write("s\n");
-                out.flush();
+            String username = null;
+            boolean usingToken = false;
 
-                String token = Files.readString(Paths.get(TOKEN_FILE)).trim();
-                System.out.println(in.readLine()); // Introduz o teu token
-                out.write(token + "\n");
-                out.flush();
+            // 🔹 Step 1: Ask if user wants to use token
+            while (true) {
+                System.out.print("Do you want to use a saved token for login? (y/n): ");
+                String choice = scanner.nextLine().trim().toLowerCase();
 
-                String response;
-                while ((response = in.readLine()) != null) {
-                    System.out.println(response);
-                    if (response.startsWith("Podes continuar a enviar mensagens.")) {
+                if (choice.equals("y")) {
+                    System.out.print("Username: ");
+                    username = scanner.nextLine().trim();
+
+                    Path tokenPath = Paths.get("token_" + username + ".txt");
+                    if (Files.exists(tokenPath)) {
+                        String token = Files.readString(tokenPath).trim();
+                        out.write(token + "\n");
+                        out.flush();
+                        usingToken = true;
                         break;
+                    } else {
+                        System.out.println("⚠️ Token file not found for user " + username + ". Try again.");
                     }
-                    if (response.contains("Token inválido") || response.contains("número máximo")) {
-                        System.out.println("⚠️ Token falhou. A ligação será encerrada.");
-                        return;
-                    }
+                } else if (choice.equals("n")) {
+                    out.write("\n"); // Send empty line to skip token
+                    out.flush();
+                    break;
+                } else {
+                    System.out.println("Please enter 'y' or 'n'.");
                 }
+            }
 
-            } else {
-                out.write("n\n");
+            // 🔹 Step 2: Manual login flow if not using token
+            if (!usingToken) {
+                System.out.println(in.readLine()); // "Enter username:"
+                username = scanner.nextLine();
+                out.write(username + "\n");
+                out.flush();
+
+                System.out.println(in.readLine()); // "Enter password:"
+                String password = scanner.nextLine();
+                out.write(password + "\n");
                 out.flush();
             }
 
-            // Se não autenticado por token, faz login normal
-            if (!Files.exists(Paths.get(TOKEN_FILE))) {
-                while (true) {
-                    System.out.println(in.readLine()); // username
-                    String username = scanner.nextLine();
-                    out.write(username + "\n");
-                    out.flush();
+            // 🔹 Step 3: Read server responses and save token
+            String line;
+            while ((line = in.readLine()) != null) {
+                System.out.println(line);
 
-                    System.out.println(in.readLine()); // password
-                    String password = scanner.nextLine();
-                    out.write(password + "\n");
-                    out.flush();
-
-                    String tokenLine = in.readLine();
-                    System.out.println(tokenLine);
-
-                    if (tokenLine != null && tokenLine.startsWith("Autenticação bem-sucedida! O teu token é:")) {
-                        String token = tokenLine.substring(tokenLine.indexOf(":") + 1).trim();
-                        try (BufferedWriter tokenWriter = Files.newBufferedWriter(Paths.get(TOKEN_FILE))) {
-                            tokenWriter.write(token);
-                            tokenWriter.flush();
-                            System.out.println("Token guardado com sucesso em " + TOKEN_FILE);
+                if (line.startsWith("Authentication successful! Your token is:")) {
+                    String token = line.substring(line.indexOf(":") + 1).trim();
+                    if (username != null && !username.isBlank()) {
+                        String filename = "token_" + username + ".txt";
+                        try {
+                            Files.writeString(Paths.get(filename), token);
+                            System.out.println("✅ Token saved to: " + filename);
                         } catch (IOException e) {
-                            System.out.println("Erro ao guardar o token: " + e.getMessage());
-                        }
-
-                    }
-
-                    // Ler linhas seguintes até "Podes começar a enviar mensagens" ou erro
-                    String response;
-                    boolean success = false;
-                    while ((response = in.readLine()) != null) {
-                        System.out.println(response);
-                        if (response.contains("Podes começar a enviar mensagens.")) {
-                            success = true;
-                            break;
-                        }
-                        if (response.contains("Conexão encerrada.")) {
-                            return;
+                            System.out.println("⚠️ Failed to save token: " + e.getMessage());
                         }
                     }
-
-                    if (success) break;
-                    else return;
                 }
 
+                if (line.contains("You may start sending messages.")) {
+                    break;
+                }
+
+                if (line.contains("Too many failed attempts") || line.contains("Connection closed")) {
+                    return;
+                }
             }
 
-            // Começa a ouvir mensagens do servidor numa thread
+            // 🔹 Step 4: Start thread to listen for messages
             Thread readerThread = new Thread(() -> {
                 try {
-                    String response;
-                    while ((response = in.readLine()) != null) {
-                        System.out.println(response);
+                    String msg;
+                    while ((msg = in.readLine()) != null) {
+                        System.out.println(msg);
                     }
                 } catch (IOException ignored) {}
             });
             readerThread.start();
 
-            // Enviar mensagens
+            // 🔹 Step 5: Chat loop
             while (true) {
                 String input = scanner.nextLine();
                 out.write(input + "\n");
@@ -114,7 +110,7 @@ public class ChatClient {
             }
 
         } catch (IOException e) {
-            System.out.println("Erro ao ligar ao servidor: " + e.getMessage());
+            System.out.println("❌ Connection failed: " + e.getMessage());
         }
     }
 }

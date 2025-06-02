@@ -34,6 +34,9 @@ public class AuthManager {
     }
 
     public String generateToken(String username) {
+        // ✅ Remove all existing tokens for this user before issuing a new one
+        activeTokens.entrySet().removeIf(entry -> entry.getValue().username.equals(username));
+
         String token = UUID.randomUUID().toString();
         activeTokens.put(token, new TokenInfo(username, Instant.now()));
         return token;
