@@ -62,7 +62,7 @@ java -cp out;gson-2.10.1.jar client.ChatClient
 
 ---
 
-## 🛠 Features
+## Features
 
 - User login via username/password or token
 - Persistent token file per user
